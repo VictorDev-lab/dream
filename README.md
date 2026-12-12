@@ -27,11 +27,14 @@ npm run dev
 
 ## Database
 
-Tasks are stored persistently in `back/data/deam.sqlite` using SQLite. The database and tables are created automatically on first startup, and starter tasks are added only when the table is empty.
+Tasks are stored automatically using one of two databases:
 
-The database file is generated locally and excluded from Git. This setup is ideal for local development and simple hosted deployments that provide persistent disk storage.
+- **Local development:** SQLite at `back/data/deam.sqlite`
+- **Hosted production:** PostgreSQL through the `DATABASE_URL` environment variable
 
-For managed production hosting, PostgreSQL is the next step. Keep the database connection and schema setup behind `back/database.js`, then replace the SQLite queries with parameterized PostgreSQL queries.
+The SQLite database and WAL files are generated locally and excluded from Git. Production automatically switches to PostgreSQL whenever `DATABASE_URL` is set.
+
+For a hosted deployment, keep `DATABASE_URL` in the hosting platform's environment settings. Never place it in source code or commit a `.env` file.
 
 ## Hosting on Render
 
