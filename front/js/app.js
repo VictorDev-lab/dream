@@ -10,46 +10,115 @@ const taskList = document.querySelector('#task-list');
 const taskCount = document.querySelector('#task-count');
 const serverStatus = document.querySelector('#server-status');
 
+const progressState = JSON.parse(localStorage.getItem('dream-progress') || '{}');
+let xp = Number(progressState.xp || 0);
+let streak = Number(progressState.streak || 0);
+let lastActiveDate = progressState.lastActiveDate || '';
+let dailyGoal = Number(localStorage.getItem('dream-daily-goal') || 3);
+
+function todayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function saveProgress() {
+  localStorage.setItem('dream-progress', JSON.stringify({ xp, streak, lastActiveDate }));
+}
+
+function updateGamification(completedToday) {
+  const level = Math.floor(xp / 100) + 1;
+  const levelProgress = xp % 100;
+
+  document.querySelector('#level-number').textContent = level;
+  document.querySelector('#xp-value').textContent = xp;
+  document.querySelector('#xp-progress-bar').style.width = levelProgress + '%';
+  document.querySelector('#streak-value').textContent = streak;
+  document.querySelector('#streak-note').textContent = streak ? 'Keep your momentum going' : 'Complete a task to begin';
+
+  const goalPercent = Math.min(100, Math.round((completedToday / dailyGoal) * 100));
+  document.querySelector('#goal-progress-label').textContent = `${completedToday} / ${dailyGoal}`;
+  document.querySelector('#goal-progress-bar').style.width = goalPercent + '%';
+
+  if (completedToday >= dailyGoal) {
+    document.querySelector('#daily-message').textContent = 'Daily goal complete. Let yourself enjoy it.';
+  } else {
+    document.querySelector('#daily-message').textContent = 'A small amount of progress is still progress.';
+  }
+}
+
 async function checkStatus() {
   try {
-    const response = await fetch('/api/status');
+    const response = await fetch('/api/status', { cache: 'no-store' });
     if (!response.ok) throw new Error('Server unavailable');
 
     const status = await response.json();
     serverStatus.innerHTML = '<span class="status-dot"></span><span>' + status.status + ' · ' + status.database + '</span>';
   } catch (error) {
-    serverStatus.innerHTML = '<span class="status-dot offline"></span><span>offline</span>';
+    serverStatus.innerHTML = '<span class="status-dot offline"></span><span>server paused</span>';
   }
 }
 
 async function loadStats() {
-  const response = await fetch('/api/stats');
-  if (!response.ok) return;
+  try {
+    const response = await fetch('/api/stats', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Stats unavailable');
 
-  const stats = await response.json();
-  const open = stats.total - stats.completed;
-  const percent = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
+    const stats = await response.json();
+    const open = stats.total - stats.completed;
+    const percent = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
 
-  document.querySelector('#open-count').textContent = open;
-  document.querySelector('#completed-count').textContent = stats.completed;
-  document.querySelector('#overdue-count').textContent = stats.overdue;
-  document.querySelector('#progress-percent').textContent = percent + '%';
-  document.querySelector('#progress-ring').style.setProperty('--progress', percent * 3.6 + 'deg');
+    document.querySelector('#open-count').textContent = open;
+    document.querySelector('#completed-count').textContent = stats.completed;
+    document.querySelector('#overdue-count').textContent = stats.overdue;
+    document.querySelector('#progress-percent').textContent = percent + '%';
+    document.querySelector('#progress-ring').style.setProperty('--progress', percent * 3.6 + 'deg');
+  } catch (error) {
+    document.querySelector('#open-count').textContent = '—';
+    document.querySelector('#completed-count').textContent = '—';
+    document.querySelector('#overdue-count').textContent = '—';
+  }
+}
+
+async function loadChallenge() {
+  const challenge = document.querySelector('#today-challenge');
+  challenge.textContent = 'Choosing a tiny quest…';
+
+  try {
+    const response = await fetch('/api/challenge', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Challenge unavailable');
+    const data = await response.json();
+    challenge.textContent = data.challenge;
+  } catch (error) {
+    challenge.textContent = 'Take one small walk outside.';
+  }
 }
 
 async function loadTasks() {
-  const params = new URLSearchParams({
-    search: searchInput.value,
-    category: filterCategory.value,
-    status: filterStatus.value
-  });
+  try {
+    const params = new URLSearchParams({
+      search: searchInput.value,
+      category: filterCategory.value,
+      status: filterStatus.value
+    });
 
-  const response = await fetch('/api/items?' + params.toString());
-  if (!response.ok) throw new Error('Could not load tasks');
+    const response = await fetch('/api/items?' + params.toString(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load tasks');
 
-  const items = await response.json();
-  renderTasks(items);
-  loadStats();
+    const items = await response.json();
+    renderTasks(items);
+    await loadStats();
+
+    const today = todayKey();
+    const completedToday = items.filter(item => {
+      if (!item.completed || !item.updated_at) return false;
+      return String(item.updated_at).startsWith(today);
+    }).length;
+
+    updateGamification(completedToday);
+  } catch (error) {
+    taskCount.textContent = 'Unavailable';
+    taskList.innerHTML = '<li class="empty-state">Dream is reconnecting. Check the server, then try again.</li>';
+  }
 }
 
 function formatDueDate(value) {
@@ -98,7 +167,6 @@ function renderTasks(items) {
     const priority = document.createElement('span');
     priority.className = 'priority-' + item.priority.toLowerCase();
     priority.textContent = item.priority + ' priority';
-
     metadata.append(category, priority);
 
     if (item.due_date) {
@@ -123,26 +191,49 @@ function renderTasks(items) {
 }
 
 async function updateTask(item) {
-  await fetch('/api/items/' + item.id, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ completed: !item.completed })
-  });
+  try {
+    const response = await fetch('/api/items/' + item.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed: !item.completed })
+    });
 
-  if (!item.completed) {
-    taskList.querySelectorAll('.task-row').forEach(row => row.classList.remove('completion-burst'));
-    const completedRow = [...taskList.querySelectorAll('.task-row')].find(row =>
-      row.querySelector('.task-title')?.textContent === item.title
-    );
-    completedRow?.classList.add('completion-burst');
+    if (!response.ok) throw new Error('Update failed');
+
+    if (!item.completed) {
+      xp += 25;
+      const today = todayKey();
+
+      if (lastActiveDate !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+        streak = lastActiveDate === yesterdayKey ? streak + 1 : 1;
+        lastActiveDate = today;
+      }
+
+      saveProgress();
+
+      taskList.querySelectorAll('.task-row').forEach(row => row.classList.remove('completion-burst'));
+      const completedRow = [...taskList.querySelectorAll('.task-row')].find(row =>
+        row.querySelector('.task-title')?.textContent === item.title
+      );
+      completedRow?.classList.add('completion-burst');
+    }
+
+    await loadTasks();
+  } catch (error) {
+    taskCount.textContent = 'Update failed';
   }
-
-  loadTasks();
 }
 
 async function deleteTask(id) {
-  await fetch('/api/items/' + id, { method: 'DELETE' });
-  loadTasks();
+  try {
+    await fetch('/api/items/' + id, { method: 'DELETE' });
+    await loadTasks();
+  } catch (error) {
+    taskCount.textContent = 'Delete failed';
+  }
 }
 
 taskForm.addEventListener('submit', async event => {
@@ -163,7 +254,9 @@ taskForm.addEventListener('submit', async event => {
 
   if (response.ok) {
     taskForm.reset();
-    loadTasks();
+    await loadTasks();
+  } else {
+    taskCount.textContent = 'Could not add task';
   }
 });
 
@@ -175,5 +268,25 @@ searchInput.addEventListener('input', () => {
 filterCategory.addEventListener('change', loadTasks);
 filterStatus.addEventListener('change', loadTasks);
 
+document.querySelector('#challenge-mini').addEventListener('click', loadChallenge);
+document.querySelector('#goal-edit').addEventListener('click', () => {
+  const value = window.prompt('How many tasks is your gentle daily goal?', String(dailyGoal));
+  if (value === null) return;
+
+  const nextGoal = Number.parseInt(value, 10);
+  if (nextGoal >= 1 && nextGoal <= 20) {
+    dailyGoal = nextGoal;
+    localStorage.setItem('dream-daily-goal', String(dailyGoal));
+    loadTasks();
+  }
+});
+
+const date = new Date();
+document.querySelector('#today-date').textContent = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long', month: 'long', day: 'numeric'
+}).format(date);
+
+updateGamification(0);
 checkStatus();
+loadChallenge();
 loadTasks();

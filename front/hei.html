@@ -28,10 +28,40 @@
             <a href="/about">About</a>
         </nav>
 
-        <section class="hero">
-            <p class="eyebrow">Your workspace</p>
-            <h1>Make today count.</h1>
-            <p class="subtitle">A clean starting point for a fast, focused full-stack app.</p>
+        <section class="hero today-hero">
+            <div class="hero-copy">
+                <p class="eyebrow" id="today-date">Your day</p>
+                <h1>Make today count.</h1>
+                <p class="subtitle" id="daily-message">A small amount of progress is still progress.</p>
+            </div>
+
+            <div class="today-cards" aria-label="Today's progress">
+                <article class="today-card goal-card">
+                    <div class="card-topline"><span>Daily goal</span><strong id="goal-progress-label">0 / 3</strong></div>
+                    <div class="goal-track"><span id="goal-progress-bar"></span></div>
+                    <button class="goal-edit" id="goal-edit" type="button">Set goal</button>
+                </article>
+
+                <article class="today-card xp-card">
+                    <div>
+                        <span class="card-kicker">Level <strong id="level-number">1</strong></span>
+                        <strong class="xp-value"><span id="xp-value">0</span> XP</strong>
+                    </div>
+                    <div class="xp-track"><span id="xp-progress-bar"></span></div>
+                </article>
+
+                <article class="today-card streak-card">
+                    <span class="card-kicker">Momentum</span>
+                    <strong><span id="streak-value">0</span> day streak</strong>
+                    <span class="streak-note" id="streak-note">Complete a task to begin</span>
+                </article>
+
+                <article class="today-card challenge-card-small">
+                    <span class="card-kicker">Tiny challenge</span>
+                    <strong id="today-challenge">Loading today's quest…</strong>
+                    <button class="challenge-mini" id="challenge-mini" type="button">Try another</button>
+                </article>
+            </div>
         </section>
 
         <section class="dashboard-grid">
