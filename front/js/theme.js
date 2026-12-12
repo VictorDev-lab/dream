@@ -34,5 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     controls.append(status || document.createComment('status'), button);
     topbar.append(controls);
+    applyTheme(document.documentElement.dataset.theme);
   }
 });

@@ -669,6 +669,22 @@ input {
 }
 
 @media (max-width: 900px) {
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .about-grid h1 {
+        font-size: clamp(48px, 11vw, 76px);
+    }
+
+    .about-copy {
+        max-width: 620px;
+        padding: 24px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
@@ -700,6 +716,68 @@ input {
 }
 
 @media (max-width: 640px) {
+    .app-shell {
+        width: min(100% - 28px, 1120px);
+        padding: 18px 0 40px;
+    }
+
+    .topbar {
+        gap: 12px;
+    }
+
+    .topbar-controls {
+        gap: 8px;
+    }
+
+    .theme-status {
+        display: none;
+    }
+
+    .main-nav {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .main-nav a {
+        flex: 1 0 auto;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .page-hero {
+        min-height: auto;
+        padding: 48px 0 24px;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .about-grid h1 {
+        font-size: clamp(44px, 14vw, 62px);
+        line-height: 0.94;
+        overflow-wrap: anywhere;
+    }
+
+    .about-copy {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 22px 0 0;
+        font-size: 16px;
+        line-height: 1.55;
+    }
+
+    .about-copy .primary-action {
+        width: 100%;
+        display: block;
+        margin-top: 24px;
+        text-align: center;
+    }
+
     .insight-panel {
         grid-template-columns: 1fr 110px;
     }
