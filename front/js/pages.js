@@ -31,11 +31,9 @@ if (challengeText) {
   const victoryBanner = document.querySelector('#victory-banner');
   const completedCount = document.querySelector('#quests-completed');
   const questStreakDisplay = document.querySelector('#quest-streak');
-  const trailProgress = document.querySelector('#trail-progress');
   const questRank = document.querySelector('#quest-rank');
   const weekStrip = document.querySelector('#week-strip');
   const categoryButtons = [...document.querySelectorAll('.quest-category')];
-  const trailSteps = [...document.querySelectorAll('.trail-step')];
 
   let totalVictories = Number(localStorage.getItem('dream-quest-victories') || 0);
   let questHistory = JSON.parse(localStorage.getItem('dream-quest-history') || '[]');
@@ -75,17 +73,6 @@ if (challengeText) {
   }
 
   function updateVictoryState() {
-    completedCount.textContent = totalVictories;
-    questStreakDisplay.textContent = streakValue;
-
-    const progress = Math.min(100, 18 + totalVictories * 14);
-    trailProgress.style.width = progress + '%';
-    trailProgress.style.height = progress + '%';
-
-    trailSteps.forEach((step, index) => {
-      step.classList.toggle('active', index === 0 || (index === 1 && totalVictories >= 2) || (index === 2 && totalVictories >= 5));
-    });
-
     if (totalVictories >= 6) questRank.textContent = 'Legend quest';
     else if (totalVictories >= 3) questRank.textContent = 'Explorer quest';
     else questRank.textContent = 'Trail quest';
