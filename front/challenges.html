@@ -22,11 +22,27 @@
                     <p class="eyebrow">Today's adventure</p>
                     <h1>Choose your next small quest.</h1>
                 </div>
-                <div class="adventure-score" aria-label="Adventure progress">
-                    <span>Journey</span>
-                    <strong><span id="quests-completed">0</span> quests won</strong>
+                <div class="adventure-scores">
+                    <div class="adventure-score" aria-label="Adventure progress">
+                        <span>Journey</span>
+                        <strong><span id="quests-completed">0</span> quests won</strong>
+                    </div>
+                    <div class="adventure-score streak-score" aria-label="Weekly streak">
+                        <span>Streak</span>
+                        <strong><span id="quest-streak">0</span> day streak</strong>
+                    </div>
                 </div>
             </div>
+
+            <div class="quest-categories" aria-label="Choose quest category">
+                <button class="quest-category active" type="button" data-category="">All paths</button>
+                <button class="quest-category" type="button" data-category="Strength">Strength</button>
+                <button class="quest-category" type="button" data-category="Wellness">Wellness</button>
+                <button class="quest-category" type="button" data-category="Connection">Connection</button>
+                <button class="quest-category" type="button" data-category="Momentum">Momentum</button>
+            </div>
+
+            <div class="week-strip" id="week-strip" aria-label="This week's quest streak"></div>
 
             <div class="quest-layout">
                 <aside class="quest-trail" aria-label="Quest journey">

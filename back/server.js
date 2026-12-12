@@ -39,12 +39,18 @@ const inspirations = [
 ];
 
 const challenges = [
-  'Send one genuinely nice message to someone.',
-  'Finish a tiny task you have been avoiding for three days.',
-  'Take a ten-minute walk without checking your phone.',
-  'Learn one completely unnecessary but excellent fact.',
-  'Make your workspace 20% more delightful.',
-  'Drink a glass of water and call it adulting.'
+  { challenge: 'Complete 100 push-ups in a way that feels safe and realistic for your body.', category: 'Strength', icon: '⚡' },
+  { challenge: 'Be a good friend: send someone a genuine thank-you message.', category: 'Connection', icon: '♥' },
+  { challenge: 'Take a ten-minute walk with no phone and no destination.', category: 'Wellness', icon: '◌' },
+  { challenge: 'Finish the tiny task you have avoided for three days.', category: 'Momentum', icon: '↗' },
+  { challenge: 'Learn one completely unnecessary but excellent fact.', category: 'Curiosity', icon: '✦' },
+  { challenge: 'Make your workspace 20% more delightful.', category: 'Creative', icon: '◇' },
+  { challenge: 'Drink a glass of water and take three slow breaths.', category: 'Wellness', icon: '◌' },
+  { challenge: 'Do five minutes of stretching before returning to your day.', category: 'Strength', icon: '⚡' },
+  { challenge: 'Compliment a friend, family member, or colleague on something specific.', category: 'Connection', icon: '♥' },
+  { challenge: 'Clear one surface of clutter and leave it clear.', category: 'Momentum', icon: '↗' },
+  { challenge: 'Read a single page of a book you have wanted to explore.', category: 'Curiosity', icon: '✦' },
+  { challenge: 'Create something small—sketch, list, photo, song, or sentence.', category: 'Creative', icon: '◇' }
 ];
 
 app.get('/api/status', async (request, response) => {
@@ -214,8 +220,19 @@ app.get('/api/inspiration', (request, response) => {
 });
 
 app.get('/api/challenge', (request, response) => {
-  const seed = Date.now();
-  response.json({ challenge: challenges[seed % challenges.length] });
+  const category = String(request.query.category || '').trim();
+  const pool = category
+    ? challenges.filter(item => item.category.toLowerCase() === category.toLowerCase())
+    : challenges;
+
+  const today = new Date();
+  const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  const seed = request.query.random === 'true'
+    ? dayNumber + Math.floor(Math.random() * 1000)
+    : dayNumber;
+  const selected = pool[seed % pool.length] || challenges[0];
+
+  response.json(selected);
 });
 
 db.initialize
