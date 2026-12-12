@@ -1,0 +1,15 @@
+{
+  "name": "deam-full-stack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A clean full-stack Express and vanilla JavaScript application.",
+  "main": "back/server.js",
+  "scripts": {
+    "start": "node back/server.js",
+    "dev": "node --watch back/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.1.0"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+.env
+npm-debug.log*
+back/data/*.sqlite
+back/data/*.sqlite-shm
+back/data/*.sqlite-wal
