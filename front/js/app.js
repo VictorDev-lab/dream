@@ -79,18 +79,93 @@ async function loadStats() {
   }
 }
 
+let currentChallenge = '';
+
+function calculateQuestStreak(history) {
+  let count = 0;
+  const date = new Date();
+
+  for (let index = 0; index < 60; index += 1) {
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    if (history.includes(key)) {
+      count += 1;
+      date.setDate(date.getDate() - 1);
+    } else if (count === 0) {
+      date.setDate(date.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+
+  return count;
+}
+
+function updateChallengeCompletion() {
+  const history = JSON.parse(localStorage.getItem('dream-quest-history') || '[]');
+  const completedToday = history.includes(todayKey());
+  const completeButton = document.querySelector('#challenge-complete');
+
+  completeButton.textContent = completedToday ? 'Completed today ✓' : 'Mark complete';
+  completeButton.classList.toggle('completed', completedToday);
+  completeButton.disabled = completedToday;
+
+  const streakValue = calculateQuestStreak(history);
+  document.querySelector('#streak-value').textContent = streakValue;
+  document.querySelector('#streak-note').textContent = streakValue ? 'Keep your momentum going' : 'Complete a task to begin';
+}
+
 async function loadChallenge() {
   const challenge = document.querySelector('#today-challenge');
   challenge.textContent = 'Choosing a tiny quest…';
 
   try {
-    const response = await fetch('/api/challenge', { cache: 'no-store' });
+    const response = await fetch('/api/challenge?random=true', { cache: 'no-store' });
     if (!response.ok) throw new Error('Challenge unavailable');
     const data = await response.json();
+    currentChallenge = data.challenge;
     challenge.textContent = data.challenge;
   } catch (error) {
-    challenge.textContent = 'Take one small walk outside.';
+    currentChallenge = 'Take one small walk outside.';
+    challenge.textContent = currentChallenge;
   }
+
+  updateChallengeCompletion();
+}
+
+function completeTodayChallenge() {
+  const key = todayKey();
+  let history = JSON.parse(localStorage.getItem('dream-quest-history') || '[]');
+
+  if (history.includes(key)) {
+    updateChallengeCompletion();
+    return;
+  }
+
+  history = [...history, key].slice(-60);
+  localStorage.setItem('dream-quest-history', JSON.stringify(history));
+
+  const victories = Number(localStorage.getItem('dream-quest-victories') || 0) + 1;
+  localStorage.setItem('dream-quest-victories', String(victories));
+
+  const streakValue = calculateQuestStreak(history);
+  localStorage.setItem('dream-quest-streak', String(streakValue));
+
+  const progress = JSON.parse(localStorage.getItem('dream-progress') || '{}');
+  progress.xp = Number(progress.xp || 0) + 25;
+  progress.lastActiveDate = key;
+  localStorage.setItem('dream-progress', JSON.stringify(progress));
+
+  xp = Number(progress.xp);
+  streak = streakValue;
+  lastActiveDate = key;
+  saveProgress();
+  updateGamification(0);
+  updateChallengeCompletion();
+
+  const challengeCard = document.querySelector('.challenge-card-small');
+  challengeCard.classList.remove('challenge-complete-burst');
+  void challengeCard.offsetWidth;
+  challengeCard.classList.add('challenge-complete-burst');
 }
 
 async function loadTasks() {
@@ -252,41 +327,23 @@ taskForm.addEventListener('submit', async event => {
     })
   });
 
-  if (response.ok) {
-    taskForm.reset();
-    await loadTasks();
-  } else {
-    taskCount.textContent = 'Could not add task';
+  if (!response.ok) {
+    taskCount.textContent = 'Create failed';
+    return;
   }
-});
 
-let searchTimer;
-searchInput.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(loadTasks, 180);
+  taskInput.value = '';
+  categoryInput.value = '';
+  priorityInput.value = 'medium';
+  dueInput.value = '';
+
+  await loadTasks();
 });
-filterCategory.addEventListener('change', loadTasks);
-filterStatus.addEventListener('change', loadTasks);
 
 document.querySelector('#challenge-mini').addEventListener('click', loadChallenge);
-document.querySelector('#goal-edit').addEventListener('click', () => {
-  const value = window.prompt('How many tasks is your gentle daily goal?', String(dailyGoal));
-  if (value === null) return;
+document.querySelector('#challenge-complete').addEventListener('click', completeTodayChallenge);
 
-  const nextGoal = Number.parseInt(value, 10);
-  if (nextGoal >= 1 && nextGoal <= 20) {
-    dailyGoal = nextGoal;
-    localStorage.setItem('dream-daily-goal', String(dailyGoal));
-    loadTasks();
-  }
-});
-
-const date = new Date();
-document.querySelector('#today-date').textContent = new Intl.DateTimeFormat(undefined, {
-  weekday: 'long', month: 'long', day: 'numeric'
-}).format(date);
-
-updateGamification(0);
-checkStatus();
 loadChallenge();
 loadTasks();
+checkStatus();
+setInterval(checkStatus, 60000);

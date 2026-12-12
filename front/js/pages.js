@@ -73,6 +73,24 @@ if (challengeText) {
   }
 
   function updateVictoryState() {
+    completedCount.textContent = totalVictories;
+
+    let count = 0;
+    const date = new Date();
+    for (let index = 0; index < 60; index += 1) {
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      if (questHistory.includes(key)) {
+        count += 1;
+        date.setDate(date.getDate() - 1);
+      } else if (count === 0) {
+        date.setDate(date.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    streakValue = count;
+    questStreakDisplay.textContent = count;
+
     if (totalVictories >= 6) questRank.textContent = 'Legend quest';
     else if (totalVictories >= 3) questRank.textContent = 'Explorer quest';
     else questRank.textContent = 'Trail quest';
