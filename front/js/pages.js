@@ -34,6 +34,8 @@ if (challengeText) {
   const questRank = document.querySelector('#quest-rank');
   const weekStrip = document.querySelector('#week-strip');
   const categoryButtons = [...document.querySelectorAll('.quest-category')];
+  const questLevel = document.querySelector('#quest-level');
+  const questXp = document.querySelector('#quest-xp');
 
   let totalVictories = Number(localStorage.getItem('dream-quest-victories') || 0);
   let questHistory = JSON.parse(localStorage.getItem('dream-quest-history') || '[]');
@@ -159,6 +161,11 @@ if (challengeText) {
       document.querySelector('#quest-rank').textContent = 'Wellness quest';
     }
 
+    const progress = JSON.parse(localStorage.getItem('dream-progress') || '{}');
+    const xpValue = Number(progress.xp || 0);
+    questXp.textContent = xpValue;
+    questLevel.textContent = Math.floor(xpValue / 100) + 1;
+
     completeButton.focus({ preventScroll: true });
   }
 
@@ -177,13 +184,19 @@ if (challengeText) {
   challengeButton.addEventListener('click', () => loadChallenge(currentQuestComplete));
 
   completeButton.addEventListener('click', () => {
-    if (currentQuestComplete) return;
+    const key = todayKey();
+    if (questHistory.includes(key)) {
+      currentQuestComplete = true;
+      completeButton.textContent = 'Completed today ✓';
+      completeButton.classList.add('completed-action');
+      completeButton.disabled = true;
+      return;
+    }
 
     currentQuestComplete = true;
     totalVictories += 1;
     localStorage.setItem('dream-quest-victories', String(totalVictories));
 
-    const key = todayKey();
     if (!questHistory.includes(key)) questHistory.push(key);
     questHistory = questHistory.slice(-60);
     localStorage.setItem('dream-quest-history', JSON.stringify(questHistory));
@@ -198,6 +211,8 @@ if (challengeText) {
     progress.xp = Number(progress.xp || 0) + 25;
     progress.lastActiveDate = key;
     localStorage.setItem('dream-progress', JSON.stringify(progress));
+    questXp.textContent = Number(progress.xp || 0);
+    questLevel.textContent = Math.floor(Number(progress.xp || 0) / 100) + 1;
 
     questCard.classList.add('quest-won');
     victoryBanner.querySelector('span').textContent = 'Victory';
@@ -209,4 +224,18 @@ if (challengeText) {
     updateVictoryState();
     createConfetti();
   });
+
+  currentQuestComplete = questHistory.includes(todayKey());
+  if (currentQuestComplete) {
+    completeButton.textContent = 'Completed today ✓';
+    completeButton.classList.add('completed-action');
+    completeButton.disabled = true;
+    completeButton.setAttribute('aria-pressed', 'true');
+    questCard.classList.add('quest-won');
+  } else {
+    completeButton.textContent = 'Complete quest ✓';
+    completeButton.classList.remove('completed-action');
+    completeButton.disabled = false;
+    completeButton.setAttribute('aria-pressed', 'false');
+  }
 }

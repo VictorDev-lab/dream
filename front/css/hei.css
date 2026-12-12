@@ -911,7 +911,16 @@ input {
 
 .adventure-scores {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
+}
+
+.adventure-scores .adventure-score {
+    min-width: 150px;
+}
+
+.adventure-scores .xp-score strong {
+    color: var(--green);
 }
 
 .quest-categories {
