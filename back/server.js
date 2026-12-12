@@ -26,7 +26,7 @@ app.get(['/about', '/about.html'], (request, response) => {
 
 const inspirations = [
   { text: 'You do not need to see the whole staircase. Take the next delightfully small step.', by: 'Probably a very tired wise person' },
-  { text: 'Tiny progress is still progress. It counts even if it was wearing pajamas.', by: 'DEAM encouragement department' },
+  { text: 'Tiny progress is still progress. It counts even if it was wearing pajamas.', by: 'Dream encouragement department' },
   { text: 'Be brave enough to begin badly. Excellence can meet you along the way.', by: 'The imaginary pep talk committee' },
   { text: 'Future you is already cheering. They would like snacks, though.', by: 'A fan with a calendar' }
 ];
@@ -44,7 +44,7 @@ app.get('/api/status', async (request, response) => {
   try {
     await db.initialize;
     response.json({
-      name: 'DEAM',
+      name: 'Dream',
       status: 'online',
       environment: process.env.NODE_ENV || 'development',
       database: db.kind
@@ -214,7 +214,7 @@ app.get('/api/challenge', (request, response) => {
 db.initialize
   .then(() => {
     app.listen(port, () => {
-      console.log(`DEAM is running at http://localhost:${port}`);
+      console.log(`Dream is running at http://localhost:${port}`);
       console.log(`Database: ${db.kind}`);
     });
   })

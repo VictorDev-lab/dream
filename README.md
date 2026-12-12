@@ -1,4 +1,4 @@
-# DEAM Full-Stack App
+# Dream Full-Stack App
 
 A lightweight full-stack task application built with Node.js, Express, HTML, CSS, and vanilla JavaScript.
 

@@ -128,6 +128,15 @@ async function updateTask(item) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ completed: !item.completed })
   });
+
+  if (!item.completed) {
+    taskList.querySelectorAll('.task-row').forEach(row => row.classList.remove('completion-burst'));
+    const completedRow = [...taskList.querySelectorAll('.task-row')].find(row =>
+      row.querySelector('.task-title')?.textContent === item.title
+    );
+    completedRow?.classList.add('completion-burst');
+  }
+
   loadTasks();
 }
 

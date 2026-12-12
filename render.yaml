@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: deam
+    name: dream
     runtime: node
     plan: free
     buildCommand: npm install

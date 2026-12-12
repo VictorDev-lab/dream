@@ -8,6 +8,16 @@
     --line: #dedfd5;
 }
 
+:root[data-theme='dark'] {
+    --ink: #edf3ef;
+    --muted: #aebbb3;
+    --cream: #111915;
+    --panel: #17231d;
+    --green: #77a98f;
+    --green-dark: #5d8d72;
+    --line: #314038;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -20,6 +30,12 @@ body {
     background:
         radial-gradient(circle at 15% 10%, rgba(47, 106, 80, 0.08), transparent 24rem),
         linear-gradient(135deg, #f7f5ed 0%, #efeee5 100%);
+}
+
+:root[data-theme='dark'] body {
+    background:
+        radial-gradient(circle at 15% 10%, rgba(119, 169, 143, 0.10), transparent 24rem),
+        linear-gradient(135deg, #101813 0%, #182019 100%);
 }
 
 button,
@@ -117,6 +133,11 @@ input {
     border-radius: 24px;
     background: rgba(255, 253, 247, 0.92);
     box-shadow: 0 24px 70px rgba(59, 67, 60, 0.09);
+}
+
+:root[data-theme='dark'] .task-panel,
+:root[data-theme='dark'] .challenge-card {
+    background: rgba(23, 35, 29, 0.94);
 }
 
 .panel-heading {
@@ -273,6 +294,12 @@ input {
     border: 1px solid rgba(25, 33, 29, 0.07);
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.48);
+}
+
+:root[data-theme='dark'] .main-nav,
+:root[data-theme='dark'] .secondary-action {
+    color: var(--ink);
+    background: #1b2721;
 }
 
 .main-nav a {
@@ -601,6 +628,44 @@ input {
     border-top: 1px solid var(--line);
     color: var(--muted);
     text-align: center;
+}
+
+.topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.theme-toggle {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(25, 33, 29, 0.08);
+}
+
+.completion-burst {
+    animation: completion-pop 420ms ease-out;
+}
+
+@keyframes completion-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.012); background: rgba(119, 169, 143, 0.10); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 @media (max-width: 900px) {
