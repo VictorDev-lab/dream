@@ -16,15 +16,43 @@
         <nav class="main-nav" aria-label="Main navigation">
             <a href="/">Tasks</a><a href="/inspiration">Inspiration</a><a class="active" href="/challenges">Challenges</a><a href="/about">About</a>
         </nav>
-        <section class="page-hero">
-            <p class="eyebrow">Today's tiny quest</p>
-            <div class="challenge-card">
-                <span class="challenge-number">01</span>
-                <h1 id="challenge-text">Loading your suspiciously achievable challenge...</h1>
+        <section class="page-hero adventure-page">
+            <div class="adventure-heading">
+                <div>
+                    <p class="eyebrow">Today's adventure</p>
+                    <h1>Choose your next small quest.</h1>
+                </div>
+                <div class="adventure-score" aria-label="Adventure progress">
+                    <span>Journey</span>
+                    <strong><span id="quests-completed">0</span> quests won</strong>
+                </div>
             </div>
-            <div class="challenge-actions">
-                <button class="primary-action" id="new-challenge" type="button">Try another quest</button>
-                <button class="secondary-action" id="complete-challenge" type="button">I did the thing ✓</button>
+
+            <div class="quest-layout">
+                <aside class="quest-trail" aria-label="Quest journey">
+                    <div class="trail-line"><span id="trail-progress"></span></div>
+                    <div class="trail-step active"><span>1</span><small>Begin</small></div>
+                    <div class="trail-step"><span>2</span><small>Explore</small></div>
+                    <div class="trail-step"><span>3</span><small>Triumph</small></div>
+                </aside>
+
+                <article class="challenge-card quest-card" id="quest-card">
+                    <div class="quest-topline">
+                        <span class="quest-rank" id="quest-rank">Trail quest</span>
+                        <span class="quest-xp">+25 XP</span>
+                    </div>
+                    <div class="quest-symbol" aria-hidden="true">✦</div>
+                    <p class="quest-label">Your quest</p>
+                    <h2 id="challenge-text">Finding a suspiciously achievable quest…</h2>
+                    <div class="quest-actions">
+                        <button class="secondary-action" id="new-challenge" type="button">Take a different path</button>
+                        <button class="primary-action" id="complete-challenge" type="button" aria-pressed="false">Complete quest ✓</button>
+                    </div>
+                    <div class="victory-banner" id="victory-banner" role="status" aria-live="polite">
+                        <span>Victory</span>
+                        <strong>Quest conquered. +25 XP</strong>
+                    </div>
+                </article>
             </div>
         </section>
     </main>
