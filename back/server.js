@@ -8,6 +8,13 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'front')));
 
+app.use((request, response, next) => {
+  if (request.path.endsWith('.html') || request.path === '/' || request.path.startsWith('/api/')) {
+    response.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  }
+  next();
+});
+
 app.get('/', (request, response) => {
   response.sendFile(path.join(__dirname, '..', 'front', 'hei.html'));
 });
